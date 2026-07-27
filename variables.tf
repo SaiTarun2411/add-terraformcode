@@ -5,7 +5,7 @@ variable "location" {
 }
 
 variable "resource_group_name" {
-  description = "Name of the existing resource group. Keeping resource-group creation outside this configuration permits resource-group-scoped least-privilege access."
+  description = "Name of the resource group Terraform creates for the VM resources."
   type        = string
   default     = "rg-terraform-vm"
 }

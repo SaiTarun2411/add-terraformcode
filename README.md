@@ -1,7 +1,7 @@
 # Secure Azure Linux VM with Terraform
 
-This project deploys an Ubuntu 22.04 LTS VM and its network resources into an
-existing Azure resource group. Authentication is passwordless:
+This project creates an Azure resource group and deploys an Ubuntu 22.04 LTS VM
+and its network resources into it. Authentication is passwordless:
 
 - Local operators use their short-lived Azure CLI session.
 - GitHub Actions uses Azure workload identity federation (OIDC).
@@ -19,18 +19,20 @@ this repository or in `terraform.tfvars`. The Azure subscription ID, tenant ID,
 client ID, resource-group name, and SSH **public** key are identifiers rather
 than secrets and can be stored as GitHub environment variables.
 
-An Azure administrator should create the deployment resource group and state
-storage separately. Grant the deployment identity only:
+An Azure administrator should create the state storage separately. Because this
+configuration creates the deployment resource group, grant the identity only:
 
-- `Contributor` on the deployment resource group
+- A custom subscription-scope role that permits resource-group creation and
+  management of the resource types in this configuration; if that is not
+  available, `Contributor` at subscription scope
 - `Storage Blob Data Contributor` on the Terraform state container
 
-Do not grant Owner or subscription-wide Contributor merely for this VM.
+Do not grant `Owner`; role-assignment creation is not required by this project.
 
 ## One-time Azure setup
 
-Create the deployment resource group and a separate state resource group,
-storage account, and private state container. Enable storage-account firewall
+Create a separate state resource group, storage account, and private state
+container. Enable storage-account firewall
 or private-endpoint controls appropriate for the runner network, soft delete,
 versioning, and resource locks where your recovery policy requires them.
 
@@ -87,8 +89,8 @@ token; Azure still validates the exact federated credential and RBAC roles.
 terraform destroy
 ```
 
-State storage and the pre-created resource group are not destroyed by this
-configuration.
+State storage is not destroyed by this configuration. The VM resource group and
+everything Terraform created inside it are destroyed.
 
 ## License
 
