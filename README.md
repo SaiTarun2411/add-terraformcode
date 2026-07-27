@@ -7,7 +7,7 @@ and its network resources into it. Authentication is passwordless:
 - Terraform state is stored locally in `terraform.tfstate`.
 - The VM accepts SSH keys only, with port 22 limited to one configured CIDR.
 
-The VNet and subnet use `10.0.0.0/29`, the smallest Azure IPv4 subnet size.
+The VNet and subnet use `10.73.42.0/29`, the smallest Azure IPv4 subnet size.
 It contains eight addresses; Azure reserves five, leaving three usable addresses
 for the VM NIC and limited future platform use.
 
