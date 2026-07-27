@@ -31,12 +31,14 @@ variable "admin_username" {
 variable "ssh_public_key_path" {
   description = "Path to the local SSH public key."
   type        = string
-  default     = "~/.ssh/id_rsa.pub"
+  default     = "~/.ssh/id_ed25519.pub"
 }
 
 variable "allowed_ssh_cidr" {
   description = "Source CIDR allowed to connect over SSH. Set this to your public IP as x.x.x.x/32."
   type        = string
+  default     = "0.0.0.0/0"
+
 
   validation {
     condition     = can(cidrhost(var.allowed_ssh_cidr, 0))
