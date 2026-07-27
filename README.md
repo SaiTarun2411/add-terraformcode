@@ -1,53 +1,90 @@
-# Azure Linux VM with Terraform
+# Secure Azure Linux VM with Terraform
 
-This project creates a small Ubuntu 22.04 LTS virtual machine in Azure with:
+This project deploys an Ubuntu 22.04 LTS VM and its network resources into an
+existing Azure resource group. Authentication is passwordless:
 
-- A resource group, virtual network, and subnet
-- A static public IP address
-- A network security group allowing SSH only from a configured CIDR
-- An SSH-key-only Linux VM with boot diagnostics
+- Local operators use their short-lived Azure CLI session.
+- GitHub Actions uses Azure workload identity federation (OIDC).
+- Terraform state uses Azure AD authorization, not storage account keys.
+- The VM accepts SSH keys only, with port 22 limited to one configured CIDR.
 
-## Prerequisites
+## Security model
 
-- Terraform 1.6 or newer
-- Azure CLI
-- An Azure subscription
-- An SSH key pair
+Never put an Azure client secret, password, access key, or private SSH key in
+this repository or in `terraform.tfvars`. The Azure subscription ID, tenant ID,
+client ID, resource-group name, and SSH **public** key are identifiers rather
+than secrets and can be stored as GitHub environment variables.
 
-## Deploy
+An Azure administrator should create the deployment resource group and state
+storage separately. Grant the deployment identity only:
 
-Authenticate to Azure:
+- `Contributor` on the deployment resource group
+- `Storage Blob Data Contributor` on the Terraform state container
+
+Do not grant Owner or subscription-wide Contributor merely for this VM.
+
+## One-time Azure setup
+
+Create the deployment resource group and a separate state resource group,
+storage account, and private state container. Enable storage-account firewall
+or private-endpoint controls appropriate for the runner network, soft delete,
+versioning, and resource locks where your recovery policy requires them.
+
+For GitHub Actions, create an Entra application or user-assigned managed
+identity with a federated credential whose subject exactly matches the protected
+GitHub environment:
+
+```text
+repo:<github-owner>/<github-repository>:environment:azure-production
+```
+
+Use audience `api://AzureADTokenExchange`. Configure required reviewers and
+restrict deployment branches on the `azure-production` GitHub environment.
+
+## Local deployment
+
+Sign in interactively and select the subscription. Terraform automatically uses
+the Azure CLI session; no credentials are written into Terraform files.
 
 ```bash
 az login
 az account set --subscription "<subscription-id>"
-```
+export ARM_SUBSCRIPTION_ID="<subscription-id>"
 
-Create a key if you do not already have one:
-
-```bash
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
-```
-
-Copy the example variables and edit the values. Set `allowed_ssh_cidr` to your
-public IP with a `/32` suffix.
-
-```bash
+cp backend.hcl.example backend.hcl
 cp terraform.tfvars.example terraform.tfvars
-terraform init
-terraform fmt -check
+# Edit both local files. Set allowed_ssh_cidr to your public IP with /32.
+
+terraform init -backend-config=backend.hcl
+terraform fmt -check -recursive
 terraform validate
-terraform plan
-terraform apply
+terraform plan -out=tfplan
+terraform apply tfplan
 ```
 
-After deployment, Terraform prints the VM's public IP and an SSH command.
+Both local configuration files and plan/state files are ignored by Git.
 
-## Remove the resources
+## GitHub Actions deployment
+
+The workflow is manual and uses the protected `azure-production` environment.
+Add these environment variables in GitHub:
+
+- `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`
+- `AZURE_RESOURCE_GROUP_NAME`, `ALLOWED_SSH_CIDR`, `SSH_PUBLIC_KEY`
+- `TFSTATE_RESOURCE_GROUP`, `TFSTATE_STORAGE_ACCOUNT`, `TFSTATE_CONTAINER`
+
+Run the workflow with `plan` first. Select `apply` only after reviewing the plan.
+The workflow's `id-token: write` permission only permits requesting an OIDC
+token; Azure still validates the exact federated credential and RBAC roles.
+
+## Remove the VM resources
 
 ```bash
 terraform destroy
 ```
+
+State storage and the pre-created resource group are not destroyed by this
+configuration.
 
 ## License
 

@@ -1,8 +1,3 @@
-variable "subscription_id" {
-  description = "Azure subscription ID used for the deployment."
-  type        = string
-}
-
 variable "location" {
   description = "Azure region in which to create the resources."
   type        = string
@@ -10,7 +5,7 @@ variable "location" {
 }
 
 variable "resource_group_name" {
-  description = "Name of the resource group."
+  description = "Name of the existing resource group. Keeping resource-group creation outside this configuration permits resource-group-scoped least-privilege access."
   type        = string
   default     = "rg-terraform-vm"
 }
