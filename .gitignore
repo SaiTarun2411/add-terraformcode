@@ -41,5 +41,4 @@ terraform.rc
 # Local Terraform variable files can contain subscription IDs or secrets
 terraform.tfvars
 *.auto.tfvars
-backend.hcl
 deployment_key.pub
