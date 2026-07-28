@@ -4,7 +4,7 @@ This project creates an Azure resource group and deploys an Ubuntu 22.04 LTS VM
 and its network resources into it. Authentication is passwordless:
 
 - Local operators use their short-lived Azure CLI session.
-- Terraform state is stored locally in `terraform.tfstate`.
+- Terraform state is stored in Azure Blob Storage using Entra ID authorization.
 - The VM accepts SSH keys only, with port 22 limited to one configured CIDR.
 
 The VNet and subnet use `10.73.42.0/29`, the smallest Azure IPv4 subnet size.
@@ -33,6 +33,7 @@ deployment identity only:
 - A custom subscription-scope role that permits resource-group creation and
   management of the resource types in this configuration; if that is not
   available, `Contributor` at subscription scope
+- `Storage Blob Data Contributor` on the Terraform state container
 
 Do not grant `Owner`; role-assignment creation is not required by this project.
 
@@ -47,25 +48,58 @@ az account set --subscription "<subscription-id>"
 export ARM_SUBSCRIPTION_ID="<subscription-id>"
 
 cp terraform.tfvars.example terraform.tfvars
-# Edit terraform.tfvars. Set allowed_ssh_cidr to your public IP with /32.
+cp backend.hcl.example backend.hcl
+# Edit both files. Set allowed_ssh_cidr to your public IP with /32.
 
-terraform init
+terraform init -backend-config=backend.hcl
 terraform fmt -check -recursive
 terraform validate
 terraform plan -out=tfplan
 terraform apply tfplan
 ```
 
-Terraform creates `terraform.tfstate` in this directory. State and plan files
-are ignored by Git. They can contain sensitive infrastructure data, so protect
-and back them up securely. Losing the state file breaks Terraform's ability to
-manage the deployed resources.
+State and plan files are ignored by Git. The remote state container must have
+soft delete and versioning enabled and should be protected from public access.
 
-## GitHub Actions
+If resources already exist in local state, migrate them once after creating the
+backend and before running GitHub Actions:
 
-The workflow only runs formatting and validation checks. It intentionally does
-not run `plan` or `apply`, because a hosted runner would lose the local state
-when the job ends.
+```bash
+terraform init -migrate-state -backend-config=backend.hcl
+```
+
+Confirm the migration with `terraform state list`. Do not run the deployment
+workflow against an empty remote state while the Azure resources already exist.
+
+## GitHub Actions deployment
+
+The workflow uses GitHub OIDC and Azure workload identity federation, so no
+client secret is stored in GitHub. Create an Entra application or user-assigned
+managed identity with a federated credential using:
+
+```text
+Issuer:   https://token.actions.githubusercontent.com
+Audience: api://AzureADTokenExchange
+Subject:  repo:<owner>/<repository>:environment:azure-production
+```
+
+Create a protected GitHub environment named `azure-production`, configure
+required reviewers, and add these environment variables:
+
+- `AZURE_CLIENT_ID`
+- `AZURE_TENANT_ID`
+- `AZURE_SUBSCRIPTION_ID`
+- `AZURE_LOCATION` (currently `italynorth`)
+- `ALLOWED_SSH_CIDR` (your public IP with `/32`)
+- `SSH_PUBLIC_KEY` (the contents of the `.pub` file only)
+- `TFSTATE_RESOURCE_GROUP`
+- `TFSTATE_STORAGE_ACCOUNT`
+- `TFSTATE_CONTAINER`
+
+The identity needs deployment permissions plus `Storage Blob Data Contributor`
+on the state container. Run the workflow manually with `plan`, review it, then
+run it again with `apply`. The `azure-production` environment approval protects
+both operations, and Terraform's state lock prevents concurrent deployments.
 
 ## Remove the VM resources
 
