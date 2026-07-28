@@ -1,5 +1,0 @@
-resource_group_name  = "SaiTarunRG"
-storage_account_name = "saitarunterrsformstate"
-container_name       = "tfstate"
-key                  = "azure-vm/terraform.tfstate"
-use_azuread_auth     = true
