@@ -13,9 +13,9 @@ for the VM NIC and limited future platform use.
 
 The subscription policy allows deployments in Italy North, Poland Central,
 Spain Central, Sweden Central, and Switzerland North. The configuration uses
-`switzerlandnorth`, where the configured Ubuntu 22.04 image and `Standard_B1ms`
-SKU are both listed. The VM has one vCPU and 2 GiB RAM. Azure previously reported
-a live capacity restriction for the smaller `Standard_B1s` SKU in Sweden Central.
+`italynorth`, where the configured Ubuntu 22.04 image and `Standard_B1ms` SKU are
+both listed. The VM has one vCPU and 2 GiB RAM. Sweden Central and Switzerland
+North previously returned live B-series capacity restrictions.
 The existing resource group's metadata location remains `uksouth`; Azure permits
 resources inside a resource group to use a different region.
 

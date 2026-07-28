@@ -11,7 +11,7 @@ variable "subscription_id" {
 variable "location" {
   description = "Policy-approved Azure region in which to create the VM and network resources."
   type        = string
-  default     = "switzerlandnorth"
+  default     = "italynorth"
 
   validation {
     condition = contains([
