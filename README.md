@@ -11,8 +11,11 @@ The VNet and subnet use `10.73.42.0/29`, the smallest Azure IPv4 subnet size.
 It contains eight addresses; Azure reserves five, leaving three usable addresses
 for the VM NIC and limited future platform use.
 
-The default `Standard_B1s` VM SKU is available in `uksouth` and provides one
-vCPU with 1 GiB RAM, suitable for a small development VM.
+The subscription policy allows deployments in Italy North, Poland Central,
+Spain Central, Sweden Central, and Switzerland North. The configuration uses
+`swedencentral`, where `Standard_B1s` is available with one vCPU and 1 GiB RAM.
+The existing resource group's metadata location remains `uksouth`; Azure permits
+resources inside a resource group to use a different region.
 
 ## Security model
 

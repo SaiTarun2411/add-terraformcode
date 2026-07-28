@@ -1,5 +1,6 @@
 subscription_id     = "00000000-0000-0000-0000-000000000000"
-location            = "uksouth"
+location            = "swedencentral"
+resource_group_location = "uksouth"
 resource_group_name = "rg-terraform-vm"
 vm_name             = "vm-terraform-linux"
 vm_size             = "Standard_B1s"

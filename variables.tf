@@ -9,7 +9,24 @@ variable "subscription_id" {
 }
 
 variable "location" {
-  description = "Azure region in which to create the resources."
+  description = "Policy-approved Azure region in which to create the VM and network resources."
+  type        = string
+  default     = "swedencentral"
+
+  validation {
+    condition = contains([
+      "italynorth",
+      "polandcentral",
+      "spaincentral",
+      "swedencentral",
+      "switzerlandnorth"
+    ], var.location)
+    error_message = "location must be allowed by this subscription's regional policy."
+  }
+}
+
+variable "resource_group_location" {
+  description = "Metadata location of the resource group. Kept in UK South to avoid replacing the existing group."
   type        = string
   default     = "uksouth"
 }
