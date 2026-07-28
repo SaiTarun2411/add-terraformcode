@@ -11,6 +11,9 @@ The VNet and subnet use `10.73.42.0/29`, the smallest Azure IPv4 subnet size.
 It contains eight addresses; Azure reserves five, leaving three usable addresses
 for the VM NIC and limited future platform use.
 
+The default `Standard_B1s` VM SKU is available in `uksouth` and provides one
+vCPU with 1 GiB RAM, suitable for a small development VM.
+
 ## Security model
 
 Never put an Azure client secret, password, access key, or private SSH key in

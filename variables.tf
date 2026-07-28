@@ -1,3 +1,13 @@
+variable "subscription_id" {
+  description = "Azure subscription ID in which Terraform creates the resources."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", var.subscription_id))
+    error_message = "subscription_id must be a valid Azure subscription UUID."
+  }
+}
+
 variable "location" {
   description = "Azure region in which to create the resources."
   type        = string
