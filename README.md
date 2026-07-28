@@ -13,7 +13,8 @@ for the VM NIC and limited future platform use.
 
 The subscription policy allows deployments in Italy North, Poland Central,
 Spain Central, Sweden Central, and Switzerland North. The configuration uses
-`swedencentral`, where `Standard_B1s` is available with one vCPU and 1 GiB RAM.
+`swedencentral`. The VM uses `Standard_B1ms` with one vCPU and 2 GiB RAM because
+Azure reported a live capacity restriction for the smaller `Standard_B1s` SKU.
 The existing resource group's metadata location remains `uksouth`; Azure permits
 resources inside a resource group to use a different region.
 

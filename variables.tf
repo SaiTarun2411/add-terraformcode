@@ -46,7 +46,7 @@ variable "vm_name" {
 variable "vm_size" {
   description = "Azure VM SKU."
   type        = string
-  default     = "Standard_B1s"
+  default     = "Standard_B1ms"
 }
 
 variable "admin_username" {
