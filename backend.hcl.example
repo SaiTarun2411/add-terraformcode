@@ -1,5 +1,5 @@
-resource_group_name  = "rg-terraform-state"
-storage_account_name = "replacewithgloballyuniquename"
+resource_group_name  = "SaiTarunRG"
+storage_account_name = "saitarunterrsformstate"
 container_name       = "tfstate"
 key                  = "azure-vm/terraform.tfstate"
 use_azuread_auth     = true
